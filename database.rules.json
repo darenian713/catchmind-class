@@ -1,0 +1,90 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((root.child('rooms/'+$code+'/meta/ownerUid').val() === auth.uid) || (!newData.exists() && root.child('rooms/'+$code+'/meta/createdAt').val() < now - 43200000))",
+        "meta": {
+          ".write": "auth != null && (!data.exists() || data.child('createdAt').val() < now - 43200000)",
+          ".validate": "newData.child('ownerUid').val() === auth.uid && newData.child('createdAt').isNumber()"
+        },
+        "students": {
+          "$sid": {
+            ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('score').val() === 0 && newData.child('drawn').val() === 0",
+            ".validate": "newData.hasChildren(['name', 'score', 'uid'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8"
+            },
+            "score": {
+              ".validate": "newData.isNumber()"
+            },
+            "online": {
+              ".write": "auth != null && data.parent().child('uid').val() === auth.uid",
+              ".validate": "newData.isBoolean()"
+            },
+            "uid": {
+              ".write": "auth != null && newData.val() === auth.uid && root.child('roomPinTries/'+$code+'/'+$sid+'/'+auth.uid).exists()"
+            }
+          }
+        }
+      }
+    },
+    "roomPins": {
+      "$code": {
+        ".write": "auth != null && ((root.child('rooms/'+$code+'/meta/ownerUid').val() === auth.uid) || (!newData.exists() && root.child('rooms/'+$code+'/meta/createdAt').val() < now - 43200000))",
+        "$sid": {
+          ".write": "auth != null && !data.exists() && newData.parent().parent().parent().child('rooms/'+$code+'/students/'+$sid+'/uid').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)"
+        }
+      }
+    },
+    "roomPinTries": {
+      "$code": {
+        ".write": "auth != null && ((root.child('rooms/'+$code+'/meta/ownerUid').val() === auth.uid) || (!newData.exists() && root.child('rooms/'+$code+'/meta/createdAt').val() < now - 43200000))",
+        "$sid": {
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid",
+            ".validate": "newData.val() === root.child('roomPins/'+$code+'/'+$sid).val()"
+          }
+        }
+      }
+    },
+    "roomSecrets": {
+      "$code": {
+        ".read": "auth != null && ((root.child('rooms/'+$code+'/meta/ownerUid').val() === auth.uid) || (root.child('rooms/'+$code+'/students/'+root.child('rooms/'+$code+'/state/painterId').val()+'/uid').val() === auth.uid))",
+        ".write": "auth != null && ((root.child('rooms/'+$code+'/meta/ownerUid').val() === auth.uid) || (!newData.exists() && root.child('rooms/'+$code+'/meta/createdAt').val() < now - 43200000))"
+      }
+    },
+    "roomAnswers": {
+      "$code": {
+        ".read": "auth != null && root.child('rooms/'+$code+'/meta/ownerUid').val() === auth.uid",
+        ".write": "auth != null && ((root.child('rooms/'+$code+'/meta/ownerUid').val() === auth.uid) || (!newData.exists() && root.child('rooms/'+$code+'/meta/createdAt').val() < now - 43200000))",
+        "$roundId": {
+          "$sid": {
+            ".read": "auth != null && root.child('rooms/'+$code+'/students/'+$sid+'/uid').val() === auth.uid",
+            ".write": "auth != null && !data.exists() && root.child('rooms/'+$code+'/students/'+$sid+'/uid').val() === auth.uid && root.child('rooms/'+$code+'/state/roundId').val() === $roundId && root.child('rooms/'+$code+'/state/status').val() === 'answering'",
+            ".validate": "newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 20"
+          }
+        }
+      }
+    },
+    "drawings": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((root.child('rooms/'+$code+'/meta/ownerUid').val() === auth.uid) || (!newData.exists() && root.child('rooms/'+$code+'/meta/createdAt').val() < now - 43200000))",
+        "$roundId": {
+          "$op": {
+            ".write": "auth != null && !data.exists() && (root.child('rooms/'+$code+'/students/'+root.child('rooms/'+$code+'/state/painterId').val()+'/uid').val() === auth.uid) && root.child('rooms/'+$code+'/state/roundId').val() === $roundId && root.child('rooms/'+$code+'/state/status').val() === 'drawing'"
+          }
+        }
+      }
+    },
+    "roomIndex": {
+      ".read": "auth != null",
+      ".indexOn": ".value",
+      "$code": {
+        ".write": "auth != null && ((root.child('rooms/'+$code+'/meta/ownerUid').val() === auth.uid) || (!newData.exists() && (root.child('rooms/'+$code+'/meta/createdAt').val() < now - 43200000 || data.val() < now - 43200000)))"
+      }
+    }
+  }
+}

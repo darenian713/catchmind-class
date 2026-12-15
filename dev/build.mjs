@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { transformSync } from 'esbuild';
+execSync('npx tailwindcss -c tailwind.config.js -i tw.css -o out.css --minify', { stdio: 'inherit' });
+const css = readFileSync('out.css', 'utf8');
+const qrSrc = readFileSync('node_modules/qrcode-generator/dist/qrcode.js', 'utf8');
+const qr = '/*! qrcode-generator | MIT License | (c) 2009 Kazuhiko Arase */\n' + transformSync(qrSrc, { minify: true, loader: 'js' }).code;
+let html = readFileSync('src.html', 'utf8');
+html = html.replace('/*__TAILWIND_CSS__*/', () => css).replace('/*__QRCODE_LIB__*/', () => qr);
+writeFileSync(process.argv[2], html);
+console.log('css', css.length, 'qr', qr.length, 'html', html.length);

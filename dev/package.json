@@ -1,0 +1,18 @@
+{
+  "name": "catchmind-dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs ../index.html",
+    "emulators": "firebase emulators:start --only database,auth --project demo-catchmind --config firebase.json",
+    "test": "node test.mjs ../index.html 25"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "10.12.2",
+    "firebase-tools": "^15.40.0",
+    "playwright": "^1.48.0",
+    "qrcode-generator": "^2.0.4",
+    "tailwindcss": "^3.4.0"
+  }
+}
